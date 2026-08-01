@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>🌶️ Spicy Tekken</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+    background:#111;
+    color:white;
+    display:flex;
+    justify-content:center;
+    padding:30px;
+}
+
+.container{
+    width:100%;
+    max-width:900px;
+}
+
+h1{
+    text-align:center;
+    color:#ff4444;
+    font-size:48px;
+}
+
+.subtitle{
+    text-align:center;
+    color:#bbb;
+    margin-bottom:30px;
+}
+
+.filters{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:10px;
+    margin-bottom:25px;
+}
+
+.filter{
+    background:#1f1f1f;
+    padding:10px;
+    border-radius:8px;
+}
+
+.filter label{
+    cursor:pointer;
+}
+
+button{
+    width:100%;
+    padding:18px;
+    border:none;
+    border-radius:10px;
+    background:#d62828;
+    color:white;
+    font-size:24px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+button:hover{
+    background:#ff4444;
+}
+
+.result{
+    margin-top:30px;
+    background:#1f1f1f;
+    border:2px solid #d62828;
+    border-radius:10px;
+    padding:40px;
+    text-align:center;
+}
+
+.result h2{
+    color:#888;
+    margin-bottom:15px;
+}
+
+#modifier{
+    font-size:34px;
+    font-weight:bold;
+    color:#ff5555;
+    min-height:45px;
+}
+
+.history{
+    margin-top:30px;
+}
+
+.history h3{
+    margin-bottom:10px;
+}
+
+.history ul{
+    list-style:none;
+}
+
+.history li{
+    padding:6px;
+    border-bottom:1px solid #333;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>🌶️ Spicy Tekken</h1>
+<p class="subtitle">
+Random modifiers for your Tekken 8 party.
+</p>
+
+<div class="filters">
+
+<div class="filter">
+<label><input type="checkbox" checked value="Character"> Characters</label>
+</div>
+
+<div class="filter">
+<label><input type="checkbox" checked value="Attack"> Attack</label>
+</div>
+
+<div class="filter">
+<label><input type="checkbox" checked value="Combos"> Combos</label>
+</div>
+
+<div class="filter">
+<label><input type="checkbox" checked value="Lobby"> Lobby</label>
+</div>
+
+<div class="filter">
+<label><input type="checkbox" checked value="Chaos"> Chaos</label>
+</div>
+
+</div>
+
+<button onclick="rollModifier()">
+🌶️ RANDOM SPICE!
+</button>
+
+<div class="result">
+<h2>Current Modifier</h2>
+<div id="modifier">
+Press the button!
+</div>
+</div>
+
+<div class="history">
+<h3>Roll History</h3>
+<ul id="history"></ul>
+</div>
+
+</div>
+
+<script>
+
+const modifiers = [
+
+{ name:"No Wake-up Kicks", category:"Attack" },
+{ name:"No Heat Burst", category:"Attack" },
+{ name:"Must Heat Smash Once Per Match", category:"Attack" },
+{ name:"No Parries", category:"Attack" },
+{ name:"No Lows", category:"Attack" },
+{ name:"No Throws", category:"Attack" },
+{ name:"Must Throw Once Per Round", category:"Attack" },
+{ name:"First Attack Must Be Heat Burst", category:"Attack" },
+{ name:"No Jumping", category:"Attack" },
+{ name:"No Heat Smash", category:"Attack" },
+{ name:"No Heat Dash", category:"Attack" },
+{ name:"Round Start Heat Burst and Heat Smash", category:"Attack" },
+{ name:"Throws only for the round", category:"Attack" },
+{ name:"Round Start Snake Edge If Able", category:"Attack" },
+{ name:"10-Hit Combo", category:"Attack" },
+{ name:"Unblockable", category:"Attack" },
+{ name:"Lows only", category:"Attack" },
+{ name:"Mids only", category:"Attack" },
+
+{ name:"Default Costume Only", category:"Character" },
+{ name:"On Lose: Change Character", category:"Character" },
+{ name:"Choose Two Fighters. Your Opponent Picks One For You", category:"Character" },
+{ name:"Mirror Matches Between Players Mains", category:"Character" },
+{ name:"Reverse Mains", category:"Character" },
+{ name:"Waifus Only", category:"Character" },
+{ name:"Animals and Robots Only (King/AK ok)", category:"Character" },
+{ name:"Switch Character After Loss", category:"Character" },
+
+
+{ name:"Can't Attack For First 10 Seconds", category:"Chaos" },
+{ name:"End Every Round With Heat Spent", category:"Chaos" },
+{ name:"You Must Lose A Round", category:"Chaos" },
+{ name:"Must Play On Right Side", category:"Chaos" },
+{ name:"Must Rage Art Once Per Match", category:"Chaos" },
+{ name:"No Rage Art", category:"Chaos" },
+{ name:"Ban a Button", category:"Chaos" },
+{ name:"No Oki", category:"Chaos" },
+{ name:"Random Side Select", category:"Chaos" },
+{ name:"Random Character Select", category:"Chaos" },
+{ name:"If In Rage You Can't Block", category:"Chaos" },
+{ name:"Can Only Rage Art Whiff Punish", category:"Chaos" },
+{ name:"Have to Use Rage Art as Soon as You Are Able", category:"Chaos" },
+
+{ name:"First To 1 Win", category:"Lobby" },
+{ name:"First To 3 Wins", category:"Lobby" },
+{ name:"First To 5 Wins", category:"Lobby" },
+{ name:"Opponent Bans One Move", category:"Lobby" },
+{ name:"Phoenix Gate Stage", category:"Lobby" },
+{ name:"Change Map After Losing", category:"Lobby" },
+{ name:"Winner Changes Characters?", category:"Lobby" },
+{ name:"Loser Changes Character", category:"Lobby" },
+
+{ name:"One Juggle Combo Per Round", category:"Combos" },
+{ name:"Only Five Hit Combos", category:"Combos" },
+{ name:"Stop Combo After Tornado", category:"Combos" },
+{ name:"Heat Burst + Heat Smash Only Combos", category:"Combos" },
+{ name:"One Button Combo", category:"Combos" },
+{ name:"Stop After Stage Interaction", category:"Combos" },
+{ name:"Stop After Hitting a Wall", category:"Combos" },
+{ name:"Ki Charge After Combo", category:"Combos" }
+
+];
+
+function rollModifier(){
+
+    const enabled = [...document.querySelectorAll("input:checked")]
+        .map(c => c.value);
+
+    const pool = modifiers.filter(m =>
+        enabled.includes(m.category)
+    );
+
+    if(pool.length===0){
+        alert("Enable at least one category.");
+        return;
+    }
+
+    let counter = 0;
+
+    const spin = setInterval(()=>{
+        const fake =
+            pool[Math.floor(Math.random()*pool.length)];
+
+        document.getElementById("modifier").innerText =
+            fake.name;
+
+        counter++;
+
+        if(counter>20){
+
+            clearInterval(spin);
+
+            const winner =
+                pool[Math.floor(Math.random()*pool.length)];
+
+            document.getElementById("modifier").innerText =
+                winner.name;
+
+            const li=document.createElement("li");
+            li.innerText=winner.name;
+
+            document.getElementById("history")
+                .prepend(li);
+
+        }
+
+    },60);
+
+}
+
+</script>
+
+</body>
+</html>
